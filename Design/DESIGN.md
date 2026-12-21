@@ -34,9 +34,26 @@ stateDiagram-v2
 
 ## 3. Database
 
-![ER diagram](ER_Diagram_Final.png)
+[ER diagram](Loan_originating_application ER.png)
 
-`system_alerts` has `UNIQUE(application_id, alert_type)`. `ng_core_banking` has `UNIQUE(application_id)`. `utility_run` is a standalone run log. Product limits and rates live in `product_config`, so the business can change them without code changes.
+**How the tables fit together**
+
+- A **customer** can have many **loan applications**, and each application belongs to one **product** in `product_config`.
+- Every application keeps its audit trail in `application_history`, and can have at most one row in `disbursement`.
+- Overdue reviews are recorded in `system_alerts`. After a successful push, the loan is copied to `ng_core_banking`.
+- `utility_run` stands alone and logs each run of the overdue-review utility.
+
+**Constraints that protect the data**
+
+| Table | Constraint | What it prevents |
+|---|---|---|
+| `customer` | `UNIQUE(mobile)` | Two customers with the same mobile number |
+| `disbursement` | `UNIQUE(application_id)`, `UNIQUE(reference)` | Paying an application twice, or reusing a reference |
+| `system_alerts` | `UNIQUE(application_id, alert_type)` | More than one overdue alert per application |
+| `ng_core_banking` | `UNIQUE(application_id)` | The same loan being pushed twice |
+| `loan_application` | `CHECK` on `status` | Any status outside the allowed six |
+
+**Configurable rules:** limits, tenures, minimum income and interest rates are stored in `product_config`, so the business can change them with a simple update, with no code change.
 
 ## 4. Rules
 
