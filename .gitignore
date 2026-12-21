@@ -1,0 +1,25 @@
+
+# Java compiled files
+/bin/
+*.class
+
+# Generated application documents
+/documents/*.txt
+
+# Generated CSV reports
+/exports/*.csv
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Build output
+/target/
+
+
